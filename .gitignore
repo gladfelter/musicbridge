@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Test / tooling
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local runtime state: credentials, tokens, library database, exports
+credentials/
+*.token.json
+oauth.json
+*.db
+*.db-wal
+*.db-shm
+exports/
+out/
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+
+# Local pi/dev artifacts
+.pi/
+node_modules/

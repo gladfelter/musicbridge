@@ -1,0 +1,55 @@
+[
+  {
+    "header": "YouTube Music",
+    "title": "Copper Lantern",
+    "titleUrl": "https://music.youtube.com/watch?v=ytCopper",
+    "subtitles": [{ "name": "Marlowe Vane - Topic", "url": "https://www.youtube.com/channel/UCmarlowe" }],
+    "time": "2023-10-30T22:12:00.000Z",
+    "products": ["YouTube"],
+    "activityControls": ["YouTube watch history"]
+  },
+  {
+    "header": "YouTube Music",
+    "title": "Undertow Cathedral",
+    "titleUrl": "https://music.youtube.com/watch?v=ytUndertow",
+    "subtitles": [{ "name": "Sleepers on Tape - Topic", "url": "https://www.youtube.com/channel/UCsleepers" }],
+    "time": "2023-10-30T22:16:12.000Z",
+    "products": ["YouTube Music"],
+    "activityControls": ["YouTube watch history"]
+  },
+  {
+    "header": "YouTube",
+    "title": "Watched How to solder a jack",
+    "titleUrl": "https://www.youtube.com/watch?v=somethingElse",
+    "subtitles": [{ "name": "Some Channel", "url": "https://www.youtube.com/channel/UCrandom" }],
+    "time": "2023-10-31T10:00:00.000Z",
+    "products": ["YouTube"],
+    "activityControls": ["YouTube watch history"]
+  },
+  {
+    "header": "YouTube",
+    "title": "Sodium Lights",
+    "titleUrl": "https://www.youtube.com/watch?v=ytSodium",
+    "subtitles": [{ "name": "Cato Mercer", "url": "https://www.youtube.com/channel/UCcato" }],
+    "time": "2023-11-01T23:03:00.000Z",
+    "products": ["YouTube Music"],
+    "activityControls": ["YouTube watch history"]
+  },
+  {
+    "header": "YouTube",
+    "title": "Night Cargo",
+    "titleUrl": "https://www.youtube.com/watch?v=ytCargo",
+    "subtitles": [{ "name": "Cato Mercer - Topic", "url": "https://www.youtube.com/channel/UCcato" }],
+    "time": "2023-11-01T23:07:41.000Z",
+    "products": ["YouTube"],
+    "details": [{ "name": "From Google Ads" }],
+    "activityControls": ["YouTube watch history"]
+  },
+  {
+    "header": "YouTube",
+    "title": "Watched a video that has been removed",
+    "time": "2023-11-02T09:00:00.000Z",
+    "products": ["YouTube"],
+    "activityControls": ["YouTube watch history"]
+  }
+]

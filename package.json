@@ -1,0 +1,33 @@
+{
+  "name": "musicbridge",
+  "version": "0.1.0",
+  "description": "Pi package for multi-account music management: cross-platform playlist transfer, similar-track discovery, and a fast local library of your playlists and listening history.",
+  "keywords": [
+    "pi-package",
+    "music",
+    "playlist",
+    "spotify",
+    "youtube-music",
+    "sqlite",
+    "oauth"
+  ],
+  "license": "MIT",
+  "pi": {
+    "extensions": [
+      "./extensions/musicbridge.ts"
+    ],
+    "skills": [
+      "./skills"
+    ],
+    "changelogPath": "./CHANGELOG.md"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "scripts": {
+    "smoke": "node scripts/smoke_extension.mjs",
+    "test": ".venv/bin/python -m pytest"
+  }
+}
