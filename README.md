@@ -194,7 +194,7 @@ Local paths (overridable via env):
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
-.venv/bin/python -m pytest        # 254 tests, no network, no credentials
+.venv/bin/python -m pytest        # 255 tests, no network, no credentials
 node scripts/smoke_extension.mjs  # loads the TS extension in a fake pi and drives the tool
 ```
 
@@ -208,9 +208,11 @@ Three test layers, all offline:
 
 The fakes are specified in [`specs/backend-fakes.md`](specs/backend-fakes.md), and what
 the integration layer must prove is in
-[`specs/integration-test-plan.md`](specs/integration-test-plan.md). `tests/fakes/CONTRACT-NOTES.md`
-records every place where the client and a fake disagreed, with the evidence used to
-decide who was right.
+[`specs/integration-test-plan.md`](specs/integration-test-plan.md).
+[`specs/contract-findings.md`](specs/contract-findings.md) and
+`tests/fakes/CONTRACT-NOTES.md` record every place where the client and a fake
+disagreed, with the evidence used to decide who was right — six real client defects
+came out of that loop.
 
 Nothing in the suite touches a real account, and no test requires the network.
 

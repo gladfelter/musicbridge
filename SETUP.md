@@ -157,7 +157,7 @@ timestamp + source), so re-importing a newer export is safe.
 | `INVALID_CLIENT: Invalid redirect URI` | redirect URI in the dashboard must exactly match `musicbridge config get spotify_redirect_uri` (`127.0.0.1`, not `localhost`) |
 | `invalid_client` from Google | OAuth client is not type *TVs and Limited Input devices*, or YouTube Data API v3 is not enabled |
 | `unauthorized_client` on refresh | client id/secret changed since the token was issued → `musicbridge logout ytmusic`, re-auth |
-| Spotify `403` on a playlist | missing scope, or the playlist is not yours/collaborative → re-auth, check ownership |
+| Spotify `403` on a playlist | 2026 rule: contents are readable only for playlists you own or collaborate on — copy/save it to your library first. If it *is* yours, re-auth for the playlist-read scopes |
 | Port already in use | `musicbridge config set spotify_redirect_port <port>` + update the dashboard |
 | `status` says connected but calls fail | stale token → `musicbridge logout <provider>` and reconnect |
 | Device code expired | re-run `musicbridge auth ytmusic` |
