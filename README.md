@@ -194,12 +194,25 @@ Local paths (overridable via env):
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
-.venv/bin/python -m pytest        # 71 tests, no network, no credentials
+.venv/bin/python -m pytest        # 254 tests, no network, no credentials
 node scripts/smoke_extension.mjs  # loads the TS extension in a fake pi and drives the tool
 ```
 
-The test suite runs entirely on the offline demo backend and fixtures; nothing in it
-touches a real account.
+Three test layers, all offline:
+
+| Layer | Where | What it proves |
+|---|---|---|
+| unit | `tests/*.py` | text normalisation, matching, SQLite/FTS, importers, PKCE/device-flow state machine, CLI |
+| fakes | `tests/fakes/` | the backend fakes themselves match the documented contracts (Spotify 2026 + legacy profiles, ytmusicapi return shapes, last.fm error codes, Google device flow) |
+| integration | `tests/integration/` | the real `httpx` client against a loopback Spotify server: paging, auth refresh, 429/403, playlist writes in chunks of 100 with order preserved, plus full transfer/discovery/sync flows |
+
+The fakes are specified in [`specs/backend-fakes.md`](specs/backend-fakes.md), and what
+the integration layer must prove is in
+[`specs/integration-test-plan.md`](specs/integration-test-plan.md). `tests/fakes/CONTRACT-NOTES.md`
+records every place where the client and a fake disagreed, with the evidence used to
+decide who was right.
+
+Nothing in the suite touches a real account, and no test requires the network.
 
 ## Limitations (the honest list)
 

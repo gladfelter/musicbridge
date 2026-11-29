@@ -1,11 +1,12 @@
 PY ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 
-.PHONY: help venv install test smoke demo clean
+.PHONY: help venv install test test-unit test-fakes test-integration smoke demo clean
 
 help:
 	@echo "make install  - create .venv and install musicbridge (editable)"
-	@echo "make test     - run the pytest suite (offline, no credentials)"
+	@echo "make test     - run the whole pytest suite (offline, no credentials)"
+	@echo "make test-unit / test-fakes / test-integration - run one layer"
 	@echo "make smoke    - load the pi extension in a fake runtime and drive its tool"
 	@echo "make demo     - seed the offline demo library and run two example commands"
 
@@ -17,6 +18,15 @@ install: venv
 
 test:
 	$(PY) -m pytest
+
+test-unit:
+	$(PY) -m pytest tests --ignore=tests/fakes --ignore=tests/integration
+
+test-fakes:
+	$(PY) -m pytest tests/fakes
+
+test-integration:
+	$(PY) -m pytest tests/integration
 
 smoke:
 	node scripts/smoke_extension.mjs

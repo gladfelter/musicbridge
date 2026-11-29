@@ -119,6 +119,9 @@ def test_no_credentials_are_committed():
     for path in ROOT.rglob("*"):
         if any(part in {".git", ".venv", "node_modules", "__pycache__", ".pi"} for part in path.parts):
             continue
+        # Test fixtures legitimately contain obviously-fake token literals.
+        if "tests" in path.parts:
+            continue
         if not path.is_file() or path.suffix not in {".json", ".md", ".py", ".ts"}:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")

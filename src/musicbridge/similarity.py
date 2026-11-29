@@ -71,6 +71,10 @@ class LastFM:
             limit=str(min(limit * 2, 100)),
             autocorrect="1",
         )
+        if data is None:
+            # Transient failure (rate limit, network, bad key): never cache it, or one
+            # hiccup would poison the cache for the rest of the run.
+            return []
         out: list[Track] = []
         for entry in ((data or {}).get("similartracks") or {}).get("track") or []:
             title = entry.get("name")
@@ -88,8 +92,10 @@ class LastFM:
         if key in self._info_cache:
             return self._info_cache[key]
         data = self._call("track.getInfo", artist=track.artist_str, track=track.title, autocorrect="1")
+        if data is None:
+            return None
         value: float | None = None
-        info = (data or {}).get("track") or {}
+        info = data.get("track") or {}
         playcount = info.get("playcount")
         if playcount:
             try:

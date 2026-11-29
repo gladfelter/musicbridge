@@ -33,7 +33,7 @@ import httpx
 
 from ..config import Config, spotify_api_base
 from ..models import PlayEvent, Playlist, PlaylistRef, Track, parse_time
-from ..textnorm import primary_artist
+from ..textnorm import clean_title, primary_artist
 from .base import NotAuthenticated, Provider, ProviderError, ProviderHTTPError
 
 # Endpoints move. The 2026 Web API renamed playlist contents from ``tracks`` to
@@ -56,6 +56,14 @@ def _item_payload(row: dict) -> dict | None:
     if payload.get("type") not in (None, "track"):
         return None
     return payload
+
+
+def _track_uri(track: Track) -> str:
+    """Playlist writes take Spotify URIs, not bare ids. Accept either input."""
+    provider_id = (track.provider_id or "").strip()
+    if provider_id.startswith("spotify:"):
+        return provider_id
+    return f"spotify:track:{provider_id}"
 
 
 def _paging_total(container: dict | None) -> int | None:
@@ -145,10 +153,14 @@ class SpotifyProvider(Provider):
                 time.sleep(min(retry_after, 10))
                 continue
             if response.status_code == 403:
-                raise ProviderError(
+                # Keep the status so callers can add endpoint-specific context (a 403 on
+                # playlist contents usually means ownership, not a missing scope).
+                raise ProviderHTTPError(
                     f"Spotify refused {method} {path} (403). The app may be missing a scope — "
                     f"re-run `musicbridge auth spotify` and approve all requested scopes. "
-                    f"Details: {response.text[:300]}"
+                    f"Details: {response.text[:300]}",
+                    status=403,
+                    body=response.text,
                 )
             if response.status_code >= 400:
                 raise ProviderHTTPError(
@@ -161,7 +173,16 @@ class SpotifyProvider(Provider):
 
     def _get(self, path: str, **params) -> dict:
         params = {k: v for k, v in params.items() if v is not None}
-        return self._request("GET", path, params=params).json()
+        response = self._request("GET", path, params=params)
+        try:
+            return response.json()
+        except ValueError as exc:  # malformed JSON from the API or a proxy
+            raise ProviderHTTPError(
+                f"Spotify returned a non-JSON body for GET {path} ({response.status_code}): "
+                f"{response.text[:200]!r}",
+                status=response.status_code,
+                body=response.text,
+            ) from exc
 
     def _paginate(self, path: str, limit: int | None = None, page: int = 50, **params) -> Iterator[dict]:
         offset = 0
@@ -247,6 +268,16 @@ class SpotifyProvider(Provider):
             try:
                 return list(self._paginate(f"/playlists/{playlist_id}/{segment}", page=page)), segment
             except ProviderHTTPError as exc:
+                if exc.status == 403:
+                    # Documented 2026 behaviour for contents you may not read; also what a
+                    # missing playlist-read scope looks like, so name both possibilities.
+                    raise ProviderError(
+                        f"Spotify refused access to the contents of playlist {playlist_id!r} (403). "
+                        f"In the 2026 API only playlists you own or collaborate on expose their items — "
+                        f"a playlist you merely follow returns metadata only. Copy/save it to your "
+                        f"library first. If it *is* yours, re-run `musicbridge auth spotify` so the "
+                        f"playlist-read-private / playlist-read-collaborative scopes are granted."
+                    ) from exc
                 if exc.status == 404:
                     errors.append(segment)
                     continue
@@ -273,7 +304,7 @@ class SpotifyProvider(Provider):
         created = self._request("POST", "/me/playlists", json=body).json()
         playlist_id = created["id"]
 
-        uris = [t.provider_id for t in tracks if t.provider_id and t.provider == self.name]
+        uris = [_track_uri(t) for t in tracks if t.provider_id and t.provider == self.name]
         for start in range(0, len(uris), 100):
             self._add_items(playlist_id, uris[start : start + 100])
 
@@ -306,13 +337,17 @@ class SpotifyProvider(Provider):
             return '"' + value.replace('"', "") + '"'
 
         artist = primary_artist(track.artist_str)
+        normalised = clean_title(track.title) or track.title
         queries = []
         if artist:
+            # Normalised title first: "Glass Corridor" should win over the
+            # "(Remastered 2019)" edition name the source platform used.
+            queries.append(f"track:{quoted(normalised)} artist:{quoted(artist)}")
             queries.append(f"track:{quoted(track.title)} artist:{quoted(artist)}")
-            queries.append(f"{quoted(track.title)} artist:{quoted(artist)}")
-        queries.append(f"{quoted(track.title)} {track.artist_str}".strip())
-        queries.append(track.title.replace('"', ""))
-        return queries
+            queries.append(f"{quoted(normalised)} artist:{quoted(artist)}")
+        queries.append(f"{quoted(normalised)} {track.artist_str}".strip())
+        queries.append(normalised)
+        return list(dict.fromkeys(query for query in queries if query))
 
     def search(self, track: Track, limit: int = 8) -> list[Track]:
         # The 2026 contract caps /search at limit=10 (it used to be 50). Clamp rather
@@ -363,4 +398,11 @@ def track_key(track: Track) -> str:
     return f"{primary_artist(track.artist_str)}|{track.title.lower()}"
 
 
-__all__ = ["SpotifyProvider", "_track_from_api", "_item_payload", "_paging_total", "track_key"]
+__all__ = [
+    "SpotifyProvider",
+    "_track_from_api",
+    "_item_payload",
+    "_paging_total",
+    "_track_uri",
+    "track_key",
+]

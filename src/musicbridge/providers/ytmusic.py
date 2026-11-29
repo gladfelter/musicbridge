@@ -18,6 +18,7 @@ from typing import Any, Iterable
 
 from ..config import Config, credential_path, read_json
 from ..models import PlayEvent, Playlist, PlaylistRef, Track
+from ..textnorm import clean_title
 from .base import NotAuthenticated, Provider, ProviderError
 
 # Music video types ytmusicapi reports. We keep art tracks, official videos, official
@@ -268,7 +269,17 @@ class YTMusicProvider(Provider):
 
     # -- catalog ----------------------------------------------------------- #
     def search(self, track: Track, limit: int = 8) -> list[Track]:
-        queries = [f"{track.title} {track.artist_str}".strip(), track.title]
+        # Search engines tolerate release suffixes, but not forever: query the
+        # normalised title first ("Glass Corridor" beats "Glass Corridor (Remastered
+        # 2019)") and fall back to the raw title so exact uploads still match.
+        normalised = clean_title(track.title) or track.title
+        queries = [
+            f"{normalised} {track.artist_str}".strip(),
+            f"{track.title} {track.artist_str}".strip(),
+            normalised,
+            track.title,
+        ]
+        queries = list(dict.fromkeys(query for query in queries if query))
         seen: set[str] = set()
         out: list[Track] = []
         for query in queries:
