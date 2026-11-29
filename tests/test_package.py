@@ -129,3 +129,17 @@ def test_no_credentials_are_committed():
             if pattern.search(text):
                 suspicious.append(f"{path.relative_to(ROOT)}: {label}")
     assert not suspicious, suspicious
+
+
+def test_fake_catalog_matches_the_demo_catalog():
+    """The fakes pin a copy of the demo catalog; keep the two from drifting."""
+    import hashlib
+
+    source = ROOT / "src" / "musicbridge" / "data" / "demo_catalog.json"
+    copy = ROOT / "tests" / "fakes" / "data" / "demo_catalog.json"
+    assert copy.exists(), "tests/fakes/data/demo_catalog.json is missing"
+    digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()  # noqa: E731
+    assert digest(source) == digest(copy), (
+        "tests/fakes/data/demo_catalog.json drifted from src/musicbridge/data/demo_catalog.json; "
+        "copy it again so fakes and the demo backend stay in sync"
+    )
